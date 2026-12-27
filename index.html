@@ -5242,7 +5242,7 @@ function ui(){hintUi();st.setAttribute('data-c',chap);infoBox.setAttribute('data
  else{var R=ROAST[Math.round(ro)];
   h='<div class="kx-ih"><span class="kx-dt" style="--c:'+rgb(pal(P_ROAST,ro)[1])+'"></span><div><b>'+R.n+'</b><small>4 · Röstung · '+R.s+'</small></div></div><p>'+R.x+'</p>'+
   '<div class="kx-mx"><span class="kx-ml">In der Tasse'+(ro<2.5?' · erst nach dem First Crack':'')+'</span><div class="kx-meters'+(ro<2.5?' kx-dim':'')+'">'+TASTE.map(function(t){return '<div class="kx-mt"><span>'+t[0]+'</span><b><i style="width:'+Math.round(cupVal(t[1])*100)+'%"></i></b></div>'}).join('')+'</div></div>'}
- var first=!lastUi;lastUi=key;
+ var first=!lastUi||kxFFing;lastUi=key;
  var rc=chap;if(first){infoIn.innerHTML=h;infoIn.setAttribute('data-r',rc);kxDx()}else{infoIn.classList.add('kx-sw');setTimeout(function(){infoIn.innerHTML=h;infoIn.setAttribute('data-r',rc);kxDx();infoIn.classList.remove('kx-sw');updMeters();syncSheet()},170)}}
 // ---------- Bedienung: Gesten ----------
 st.addEventListener('pointerdown',function(e){if(e.target.closest('.kx-rst'))return;P[e.pointerId]={x:e.clientX,y:e.clientY};var n=Object.keys(P).length;
@@ -5302,8 +5302,11 @@ order();setRip(2);ui();draw();syncSheet();
  [].forEach.call(document.querySelectorAll('input[name=home]'),function(x){x.addEventListener('change',function(){if(!x.checked)return;if(x.id!='hm-ex'){prev=x.id;return}
   var n=NM[prev]||'Entdecken';kb.setAttribute('for',NM[prev]?prev:'hm-fd');kb.querySelector('span').textContent=n;kb.setAttribute('aria-label','Zurück zu '+n)})})})();
 /* v122 · Wer die Reise verlässt und wieder öffnet, beginnt am Anfang: Kapitel Reife, Kirsche zu, Regler zurück (Wunsch Mehdi 8.10.) */
-function kxReset(){if(busy){setTimeout(kxReset,400);return}if(inRip.value!=2){inRip.value=2;setRip(2)}if(inRo.value!=0){inRo.value=0;setRo(0,0)}pm='washed';ps=0;
- var w=window.__kxWant||'reife';if(chap!=w)goChap(w);else if(w=='reife'&&state!='closed')seal();try{infoIn.scrollTop=0}catch(e){}}  // v131: Ziel-Kapitel der Reise-Kachel gilt auch für das verzögerte Zurücksetzen
+/* v147 · Kein Springen beim Öffnen: Die Reise setzt sich unsichtbar zurück. Laufende Übergänge (Zuklappen, Schnitt, Wegfliegen) werden sofort zu Ende gerechnet,
+   statt beim nächsten Öffnen sichtbar nachzulaufen; danach steht das Ziel-Kapitel ruhig da (Wunsch Mehdi 27.12.) */
+var kxFFing=false;function kxFF(ms){var n=0;while((busy||Q.length)&&n++<1000)sim(.006);for(var t=0;t<(ms||0);t+=6)sim(.006)}
+function kxReset(){kxFFing=true;try{kxFF();if(inRip.value!=2){inRip.value=2;setRip(2)}if(inRo.value!=0){inRo.value=0;setRo(0,0)}pm='washed';ps=0;
+ var w=window.__kxWant||'reife';if(chap!=w)goChap(w);else if(w=='reife'&&state!='closed')seal();kxFF(1600);lastUi='';ui();draw()}finally{kxFFing=false}syncSheet();try{infoIn.scrollTop=0}catch(e){}}  // v131: Ziel-Kapitel der Reise-Kachel gilt auch für das verzögerte Zurücksetzen
 (function(){var was=hm.checked;[].forEach.call(document.querySelectorAll('input[name=home]'),function(x){x.addEventListener('change',function(){if(!x.checked)return;var now=x.id=='hm-ex';if(was!=now)kxReset();if(!now)window.__kxWant='';was=now})})})();
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){vis=es[es.length-1].isIntersecting;kick()}).observe(st);kick();
 if(window.__KXAB)window.__kxV=function(v){KXB=v;lastUi='';hdS={};hdM=0;hdC='';infoIn.style.minHeight='';ui()};
@@ -5992,7 +5995,7 @@ function blur(a,w,h,r){var t=new Float32Array(a.length),x,y,s;for(y=0;y<h;y++){s
  for(x=0;x<w;x++){s=0;for(y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(y=0;y<h;y++){a[y*w+x]=s/(2*r+1);s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}}
 function samp(A,w,h,u,v){var x=Math.min(w-1.001,Math.max(0,u*(w-1))),y=Math.min(h-1.001,Math.max(0,v*(h-1))),x0=x|0,y0=y|0,fx=x-x0,fy=y-y0;
  return A[y0*w+x0]*(1-fx)*(1-fy)+A[y0*w+x0+1]*fx*(1-fy)+A[(y0+1)*w+x0]*(1-fx)*fy+A[(y0+1)*w+x0+1]*fx*fy}
-var HM={};
+var HM={},GC={},GCo=[],GD=RM?0:320;
 function loadHM(id){var R=rel()[id];return new Promise(function(res){if(HM[id])return res(HM[id]);var im=new Image();im.onload=function(){var cv=document.createElement('canvas');cv.width=R.w;cv.height=R.h;var x=cv.getContext('2d');x.drawImage(im,0,0);
  var d=x.getImageData(0,0,R.w,R.h).data,N=R.w*R.h,E=new Float32Array(N),M=new Float32Array(N);for(var i=0;i<N;i++){M[i]=d[i*4+3]/255;E[i]=M[i]>.02?d[i*4]*25:0}
  blur(E,R.w,R.h,3);blur(E,R.w,R.h,3);blur(E,R.w,R.h,2);blur(M,R.w,R.h,3);blur(M,R.w,R.h,2);HM[id]={E:E,M:M,w:R.w,h:R.h};res(HM[id])};im.onerror=function(){res(null)};im.src=R.src})}
@@ -6055,12 +6058,13 @@ var T={cv:null,gl:null,box:null,G:null,id:'',raf:0,vis:false,drag:false,hl:-1,ya
  mount:function(box,cid,onPick){var R=rel()[cid];if(!R||!GXD[cid])return false;if(!this.cv&&(this.bad||!this.init())){this.bad=true;return false}
   if(this.box!==box){if(this.io){if(this.box)this.io.unobserve(this.box);this.io.observe(box)}else this.vis=true;this.box=box;box.insertBefore(this.cv,box.firstChild)}
   this.onPick=onPick;var self=this,c=this.c={id:cid,regs:GXD[cid].r};this.hl=-1;this.pe=box.querySelector('.gx-pins');
-  if(this.id!==cid){this.id='';this.G=null;loadHM(cid).then(function(hm){if(!hm||self.c!==c)return;var G=geomG(hm),gl=self.gl;gl.useProgram(self.p);
+  /* v147 · ruckelfrei: das Glasmodell wird erst gerechnet, wenn das Fenster eingeschoben ist (vorher lief die Rechnung mitten im Einschieben), und die letzten 3 Länder bleiben gerechnet im Speicher, damit Hin- und Herwechseln nichts neu baut */
+  if(this.id!==cid){this.id='';this.G=null;try{this.gl.clearColor(0,0,0,0);this.gl.clear(this.gl.COLOR_BUFFER_BIT)}catch(_){}setTimeout(function(){if(self.c!==c)return;loadHM(cid).then(function(hm){if(!hm||self.c!==c)return;var G=GC[cid]||geomG(hm),gl=self.gl;GC[cid]=G;GCo=GCo.filter(function(k){return k!==cid});GCo.push(cid);while(GCo.length>3)delete GC[GCo.shift()];gl.useProgram(self.p);
    var up=function(k,a){gl.bindBuffer(gl.ARRAY_BUFFER,self.bufs[k]);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW)};up('p',G.P2);up('n',G.N2);up('e',G.E2);up('m',G.M2);
    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,self.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,G.I2,gl.STATIC_DRAW);
    if(!self.tx)self.tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,self.tx);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,G.GW,G.GH,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,G.MB);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-   self.G=G;self.id=cid;self.rp=RM?1:0;self.t0=performance.now();self.yaw=self.ty=-.3;self.yb=(RM||!GXV)?-.3:-.62;self.vy=0;self.labels();self.kick()})}
+   self.G=G;self.id=cid;self.rp=RM?1:0;self.t0=performance.now();self.yaw=self.ty=-.3;self.yb=(RM||!GXV)?-.3:-.62;self.vy=0;self.labels();self.kick()})},GD)}
   else{this.labels();this.kick()}
   return true},
  labels:function(){var el=this.pe;if(!el)return;this.ov=0;var c=this.c,R=rel()[c.id],self=this;
